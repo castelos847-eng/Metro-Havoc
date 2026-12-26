@@ -1,3 +1,4 @@
+
 name: Metro Havoc Release
 on:
   push:
@@ -30,6 +31,16 @@ jobs:
         run: |
           mkdir -p app/src/main/assets app/src/main/java/com/metrohavoc/game
           cp index.html app/src/main/assets/index.html
+          mkdir -p app/src/main/res/drawable-nodpi
+          python3 - <<'PYICON'
+          import base64, re
+          from pathlib import Path
+          html = Path('index.html').read_text()
+          match = re.search(r'<link rel="icon" href="data:image/png;base64,([A-Za-z0-9+/=]+)"', html)
+          if not match:
+              raise SystemExit('Embedded game icon not found')
+          Path('app/src/main/res/drawable-nodpi/game_icon.png').write_bytes(base64.b64decode(match.group(1)))
+          PYICON
           cat > settings.gradle <<'END'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
@@ -49,14 +60,14 @@ jobs:
                   minSdk 23
                   targetSdk 35
                   versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER'))
-                  versionName '0.0.1'
+                  versionName '0.0.3'
               }
           }
           END
           cat > app/src/main/AndroidManifest.xml <<'END'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET" />
-            <application android:label="Metro Havoc" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false">
+            <application android:icon="@drawable/game_icon" android:label="Metro Havoc" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false">
               <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">
                 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
               </activity>
