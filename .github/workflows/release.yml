@@ -1,6 +1,8 @@
 
 name: Metro Havoc Release
 on:
+permissions:
+  contents: write
   push:
     branches: [main]
     paths: [index.html, '.github/workflows/release.yml']
